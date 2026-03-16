@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS AUTOMOTIVE SOLUTION - Track Use Only</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a; --card-bg: #151515; --gold: #FFD700;
+            --gold-gradient: linear-gradient(135deg, #FFD700 0%, #B8860B 50%, #FFD700 100%);
+            --gold-glow: 0 0 20px rgba(255, 215, 0, 0.4); --text-color: #f0f0f0;
+            --text-muted: #aaa; --accent: #25D366; --danger: #ff4444; --telegram: #0088cc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color);
+            color: var(--text-color); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .disclaimer-banner { background: linear-gradient(90deg, #1a0000, #330000, #1a0000);
+            border-bottom: 1px solid var(--danger); padding: 8px 15px; text-align: center;
+            font-size: 0.85rem; color: #ffcccc; }
+        .disclaimer-banner strong { color: var(--gold); }
+        header { background: linear-gradient(180deg, #000 0%, #111 100%); padding: 15px 20px;
+            border-bottom: 1px solid #333; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: 2px;
+            background: var(--gold-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; text-transform: uppercase;
+            display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 42px; height: 42px; background: var(--gold-gradient);
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-weight: 900; color: #000; box-shadow: var(--gold-glow); }
+        .controls { display: flex; gap: 12px; align-items: center; }
+        select { background: #222; color: var(--gold); border: 1px solid var(--gold);
+            padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        .hero { text-align: center; padding: 30px 20px;
+            background: radial-gradient(ellipse at top, #1a1a2e 0%, var(--bg-color) 70%); }
+        .hero h1 { background: var(--gold-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; font-size: 1.8rem; margin-bottom: 8px; }
+        .speed-badge { display: inline-flex; background: rgba(255, 215, 0, 0.15);
+            border: 1px solid var(--gold); padding: 4px 12px; border-radius: 20px;
+            font-size: 0.85rem; color: var(--gold); margin-top: 12px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; flex: 1; }
+        .section-title { color: var(--gold); font-size: 1.4rem; margin: 25px 0 15px;
+            padding-bottom: 10px; border-bottom: 1px solid #333; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .service-card { background-color: var(--card-bg); border: 1px solid #2a2a2a;
+            padding: 20px; border-radius: 10px; cursor: pointer; transition: all 0.25s; }
+        .service-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+        .service-card.selected { border: 2px solid var(--gold); box-shadow: 0 0 25px rgba(255, 215, 0, 0.15); }
+        .service-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .service-title { color: #fff; font-weight: 600; font-size: 1.1rem; }
+        .service-price { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+        .service-price.free { color: var(--accent); }
+        .checkbox-custom { width: 22px; height: 22px; border: 2px solid #555;
+            border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+        .selected .checkbox-custom { background: var(--gold); border-color: var(--gold); }
+        .selected .checkbox-custom::after { content: '✓'; color: #000; font-weight: 900; }
+        .service-desc { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px;
+            padding-top: 10px; border-top: 1px solid #222; }
+        .checkout-section { background: linear-gradient(145deg, var(--card-bg), #1a1a1a);
+            padding: 25px; margin: 30px 0; border-radius: 12px; border: 1px solid #333; }
+        .file-upload { border: 2px dashed #444; padding: 35px 20px; text-align: center;
+            cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .file-upload:hover { border-color: var(--gold); background: rgba(255, 215, 0, 0.05); }
+        .file-info { background: #222; padding: 12px; border-radius: 6px; margin-top: 10px;
+            display: none; border-left: 3px solid var(--accent); }
+        .file-info.show { display: block; }
+        .order-summary { background: #111; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .order-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #222; }
+        .total-row { display: flex; justify-content: space-between; padding: 15px 0;
+            border-top: 2px solid var(--gold); font-size: 1.4rem; font-weight: 700; }
+        .total-amount { color: var(--gold); }
+        .pay-btn { background: var(--gold-gradient); color: #000; width: 100%;
+            padding: 16px; font-size: 1.1rem; font-weight: 700; border: none;
+            border-radius: 8px; cursor: pointer; margin-top: 10px; }
+        .pay-btn:hover { filter: brightness(1.1); }
+        .pay-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .telegram-btn { background: var(--telegram); color: #fff; width: 100%;
+            padding: 16px; font-size: 1.1rem; font-weight: 700; border: none;
+            border-radius: 8px; cursor: pointer; margin-top: 10px; display: flex;
+            align-items: center; justify-content: center; gap: 10px; }
+        .telegram-btn:hover { filter: brightness(1.1); }
+        .status-message { padding: 15px; border-radius: 8px; margin-top: 20px;
+            text-align: center; display: none; }
+        .status-message.success { background: rgba(0, 200, 83, 0.2); border: 1px solid var(--accent); display: block; }
+        .status-message.error { background: rgba(255, 68, 68, 0.2); border: 1px solid var(--danger); display: block; }
+        footer { background: #000; border-top: 1px solid #222; padding: 25px 20px; text-align: center; }
+        .hours-box { background: #111; border: 1px solid #333; border-radius: 8px;
+            padding: 15px; margin: 15px 0; display: inline-block; }
+        .hours-box strong { color: var(--gold); }
+        .copyright { color: #666; font-size: 0.85rem; margin-top: 20px;
+            padding-top: 15px; border-top: 1px solid #222; }
+        .copyright strong { color: var(--gold); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: #1a1a1a; padding: 30px; border: 2px solid var(--gold);
+            border-radius: 12px; max-width: 500px; width: 90%; text-align: center; }
+        .modal h3 { color: var(--gold); margin-bottom: 15px; }
+        .modal p { color: var(--text-muted); margin-bottom: 20px; }
+        .modal-input { width: 100%; padding: 12px; margin: 10px 0; background: #222;
+            border: 1px solid #444; border-radius: 6px; color: white; }
+        .modal-btn { background: var(--gold-gradient); color: #000; border: none;
+            padding: 12px 30px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .modal-warning { background: rgba(255, 68, 68, 0.15); border: 1px solid var(--danger);
+            padding: 12px; border-radius: 6px; margin: 15px 0; color: #ff9999; }
+        .free-badge { background: var(--accent); color: #fff; padding: 3px 10px;
+            border-radius: 4px; font-size: 0.8rem; margin-left: 10px; }
+        @media (max-width: 768px) { .logo { font-size: 1.3rem; } header { flex-direction: column; text-align: center; } }
+    </style>
+</head>
+<body>
+
+    <div class="disclaimer-banner">⚠️ <strong>ATTENZIONE:</strong> Servizi esclusivi per <strong>uso pista/competizione</strong>. Non per uso stradale.</div>
+
+    <header>
+        <div class="logo"><div class="logo-icon">JS</div> AUTOMOTIVE SOLUTION</div>
+        <div class="controls">
+            <select id="languageSelector" onchange="changeLanguage()">
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="al">🇦🇱 Shqip</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>ECU REMAP & TUNING</h1>
+        <p>Elaborazioni da competizione <span class="free-badge">100% Gratuito</span></p>
+        <div class="speed-badge">⚡ File pronti in massimo 5 minuti dal pagamento</div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">1. Seleziona le Soluzioni</h2>
+        <p style="color:var(--text-muted); margin-bottom:15px;">💡 <em>Più servizi a pagamento? Paghi automaticamente solo il più costoso.</em></p>
+        <div class="services-grid" id="servicesGrid"></div>
+
+        <div class="checkout-section">
+            <h2 class="section-title">2. Carica File Originale</h2>
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <div style="font-size:2rem; margin-bottom:10px;">📁</div>
+                <p>Clicca per caricare il file (qualsiasi formato)</p>
+                <p style="font-size:0.8rem; color:#666; margin-top:5px;">.bin, .frf, .org, .hex, .mod, .zip, .rar, ecc.</p>
+                <input type="file" id="fileInput" style="display:none" onchange="fileSelected()">
+            </div>
+            <div class="file-info" id="fileInfo"><strong style="color:var(--accent)">✓ File:</strong> <span id="fileName"></span></div>
+
+            <h2 class="section-title">3. Invia Ordine & Pagamento</h2>
+            <div class="order-summary" id="orderSummary">
+                <div style="color:var(--gold); margin-bottom:10px;">Servizi selezionati:</div>
+                <div id="selectedList">Nessun servizio</div>
+            </div>
+            <div class="total-row"><span>Totale:</span><span class="total-amount" id="totalAmount">0€</span></div>
+            
+            <button class="telegram-btn" id="telegramBtn" onclick="sendOrder()" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                INVIA ORDINE SU TELEGRAM
+            </button>
+            
+            <p style="font-size:0.8rem; color:var(--text-muted); text-align:center; margin-top:10px;">
+                📱 Il file verrà inviato direttamente al tuo Telegram<br>
+                💳 Dopo l'invio, verrai reindirizzato a PayPal per il pagamento
+            </p>
+            
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="hours-box"><strong>🕐 Orari</strong><br>Lun-Dom: 08:00 - 22:00 (Orario Italiano)</div>
+        <div class="copyright">© <span id="year"></span> <strong>JS AUTOMOTIVE SOLUTION</strong>. Tutti i diritti riservati.<br><span style="font-size:0.8rem">Hosting gratuito via GitHub Pages</span></div>
+    </footer>
+
+    <div id="popupModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle"></h3>
+            <p id="modalText"></p>
+            <div id="modalInputArea"></div>
+            <div id="modalWarningArea" class="modal-warning" style="display:none;"></div>
+            <button class="modal-btn" onclick="confirmModal()">Conferma</button>
+        </div>
+    </div>
+
+<script>
+    // ================= CONFIGURAZIONE =================
+    const TELEGRAM_USERNAME = 'jsautomotive'; // <-- CAMBIA CON IL TUO USERNAME TELEGRAM (senza @)
+    const PAYPAL_URL = 'https://paypal.me/JSAUTOMOTIVE1';
+
+    const services = [
+        { id: 'dtc', name: {it:'Eliminazione DTC', en:'DTC Removal', es:'Borrado DTC', fr:'Suppression DTC', de:'DTC Löschung', al:'Fshirje DTC'}, price: 0, popup: 'dtc' },
+        { id: 'dpf', name: {it:'DPF Off', en:'DPF Off', es:'DPF Off', fr:'DPF Off', de:'DPF Off', al:'DPF Off'}, price: 30, popup: 'dpf' },
+        { id: 'egr', name: {it:'EGR Off', en:'EGR Off', es:'EGR Off', fr:'EGR Off', de:'EGR Off', al:'EGR Off'}, price: 30, popup: null },
+        { id: 'adblue', name: {it:'AdBlue Off', en:'AdBlue Off', es:'AdBlue Off', fr:'AdBlue Off', de:'AdBlue Off', al:'AdBlue Off'}, price: 40, popup: 'adblue' },
+        { id: 'stage1', name: {it:'Stage 1', en:'Stage 1', es:'Stage 1', fr:'Stage 1', de:'Stage 1', al:'Stage 1'}, price: 70, popup: null },
+        { id: 'stage1soft', name: {it:'Stage 1 Soft', en:'Stage 1 Soft', es:'Stage 1 Soft', fr:'Stage 1 Soft', de:'Stage 1 Soft', al:'Stage 1 Soft'}, price: 50, popup: null },
+        { id: 'pops', name: {it:'Pops & Bangs', en:'Pops & Bangs', es:'Pops & Bangs', fr:'Pops & Bangs', de:'Pops & Bangs', al:'Pops & Bangs'}, price: 40, popup: null },
+        { id: 'hardcut', name: {it:'Hard Cut', en:'Hard Cut', es:'Hard Cut', fr:'Hard Cut', de:'Hard Cut', al:'Hard Cut'}, price: 20, popup: null },
+        { id: 'lambda', name: {it:'Lambda Off', en:'Lambda Off', es:'Lambda Off', fr:'Lambda Off', de:'Lambda Off', al:'Lambda Off'}, price: 20, popup: null },
+        { id: 'tva', name: {it:'TVA Off', en:'TVA Off', es:'TVA Off', fr:'TVA Off', de:'TVA Off', al:'TVA Off'}, price: 20, popup: null },
+        { id: 'maf', name: {it:'MAF Off', en:'MAF Off', es:'MAF Off', fr:'MAF Off', de:'MAF Off', al:'MAF Off'}, price: 20, popup: null },
+        { id: 'flaps', name: {it:'Flaps Off', en:'Flaps Off', es:'Flaps Off', fr:'Flaps Off', de:'Flaps Off', al:'Flaps Off'}, price: 20, popup: null }
+    ];
+
+    const serviceDesc = {
+        it: { dtc: 'Rimuove codici errore permanenti e temporanei dalla centralina.', dpf: 'Disabilita filtro antiparticolato. Per Marelli 9DF/8DF: reset olio obbligatorio.', egr: 'Disabilita valvola EGR per eliminare ricircolo gas di scarico.', adblue: 'Disabilita sistema AdBlue/SCR. Disconnettere ECU prima di scrivere.', stage1: 'Ottimizzazione completa per massimo aumento potenza e coppia.', stage1soft: 'Remap leggero per bilanciamento prestazioni e affidabilità.', pops: 'Effetti sonori scoppietto in decelerazione. Solo per pista.', hardcut: 'Alza o rimuove limitatore di giri per tutto il range potenza.', lambda: 'Disabilita sonda lambda per scarichi sportivi e catalizzatori rimossi.', tva: 'Disabilita controllo coppia per prestazioni senza limitazioni ECU.', maf: 'Disabilita sensore portata aria per filtri sportivi o intake modificati.', flaps: 'Disabilita controllo flaps valvole scarico per suono costante.' },
+        en: { dtc: 'Removes permanent and temporary error codes from ECU.', dpf: 'Disables DPF. For Marelli 9DF/8DF: oil reset required.', egr: 'Disables EGR valve to eliminate exhaust gas recirculation.', adblue: 'Disables AdBlue/SCR. Disconnect ECUs before flashing.', stage1: 'Complete optimization for maximum power and torque.', stage1soft: 'Light remap for balance between performance and reliability.', pops: 'Crackle sound effects on deceleration. Track use only.', hardcut: 'Raises or removes rev limiter for full power range.', lambda: 'Disables lambda sensor for sport exhausts.', tva: 'Disables torque control for unrestricted performance.', maf: 'Disables MAF sensor for sport filters or modified intakes.', flaps: 'Disables exhaust flaps for consistent sound.' }
+    };
+
+    let selectedServices = [], currentLang = 'it', userFile = null, pendingServiceId = null, dtcInputValue = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('year').textContent = new Date().getFullYear();
+        renderServices(); updateUI();
+    });
+
+    function renderServices() {
+        const grid = document.getElementById('servicesGrid'); grid.innerHTML = '';
+        const desc = serviceDesc[currentLang] || serviceDesc.it;
+        services.forEach(service => {
+            const card = document.createElement('div');
+            card.className = 'service-card'; card.dataset.id = service.id; card.onclick = () => handleServiceClick(service);
+            card.innerHTML = `<div class="service-header"><div class="service-title">${service.name[currentLang] || service.name.it}</div><div class="checkbox-custom"></div></div>
+                <div class="service-price ${service.price === 0 ? 'free' : ''}">${service.price === 0 ? 'GRATIS' : service.price + '€'}</div>
+                <div class="service-desc">${desc[service.id] || ''}</div>`;
+            grid.appendChild(card);
+        });
+    }
+
+    function handleServiceClick(service) {
+        const card = document.querySelector(`.service-card[data-id="${service.id}"]`);
+        const isSelected = selectedServices.includes(service.id);
+        if (isSelected) { selectedServices = selectedServices.filter(id => id !== service.id); card.classList.remove('selected'); }
+        else {
+            if (service.popup === 'dtc') { showDTCModal(); pendingServiceId = 'dtc'; return; }
+            else if (service.popup === 'dpf') { showWarningModal('dpf'); pendingServiceId = 'dpf'; return; }
+            else if (service.popup === 'adblue') { showWarningModal('adblue'); pendingServiceId = 'adblue'; return; }
+            selectedServices.push(service.id); card.classList.add('selected');
+        }
+        updateUI();
+    }
+
+    function calculateTotal() {
+        if (selectedServices.length === 0) return 0;
+        let maxPrice = 0;
+        selectedServices.forEach(id => { const s = services.find(sv => sv.id === id); if (s && s.price > maxPrice) maxPrice = s.price; });
+        return maxPrice;
+    }
+
+    function updateUI() {
+        services.forEach(service => { const card = document.querySelector(`.service-card[data-id="${service.id}"]`);
+            if (card) card.classList.toggle('selected', selectedServices.includes(service.id)); });
+        const summaryList = document.getElementById('selectedList');
+        summaryList.innerHTML = selectedServices.length === 0 ? '<em style="color:#666">Nessun servizio selezionato</em>' :
+            selectedServices.map(id => { const s = services.find(sv => sv.id === id);
+                return `<div class="order-item"><span>${s.name[currentLang] || s.name.it}</span><span>${s.price > 0 ? s.price+'€' : 'GRATIS'}</span></div>`; }).join('');
+        document.getElementById('totalAmount').textContent = calculateTotal() + '€';
+        document.getElementById('telegramBtn').disabled = !(selectedServices.length > 0 && userFile);
+    }
+
+    function showDTCModal() {
+        const modal = document.getElementById('popupModal');
+        document.getElementById('modalTitle').textContent = '📝 Inserisci Codici DTC';
+        document.getElementById('modalText').textContent = 'Codici da eliminare (es: P2002, P0401)';
+        document.getElementById('modalInputArea').innerHTML = '<textarea class="modal-input" id="dtcInput" rows="3" placeholder="P2002, P0401..."></textarea>';
+        document.getElementById('modalWarningArea').style.display = 'none';
+        document.querySelector('.modal-btn').onclick = () => {
+            dtcInputValue = document.getElementById('dtcInput')?.value.trim() || '';
+            if (pendingServiceId && !selectedServices.includes(pendingServiceId)) {
+                selectedServices.push(pendingServiceId);
+                document.querySelector(`.service-card[data-id="${pendingServiceId}"]`)?.classList.add('selected');
+            }
+            modal.classList.remove('active'); pendingServiceId = null; updateUI();
+        };
+        modal.classList.add('active');
+    }
+
+    function showWarningModal(type) {
+        const modal = document.getElementById('popupModal');
+        const warningArea = document.getElementById('modalWarningArea');
+        if (type === 'dpf') {
+            document.getElementById('modalTitle').textContent = '⚠️ ATTENZIONE MARELLI';
+            document.getElementById('modalText').textContent = 'Per Marelli 9DF/8DF 1.3 Multijet: reset degrado olio OBBLIGATORIO prima di scrivere.';
+        } else if (type === 'adblue') {
+            document.getElementById('modalTitle').textContent = '⚠️ ATTENZIONE ADBLUE';
+            document.getElementById('modalText').textContent = 'DISCONNETTI fisicamente le ECU AdBlue prima di caricare il file modificato.';
+        }
+        document.getElementById('modalInputArea').innerHTML = '';
+        warningArea.style.display = 'block';
+        warningArea.textContent = '⚠️ Conferma di aver letto e compreso.';
+        document.querySelector('.modal-btn').onclick = () => {
+            if (pendingServiceId && !selectedServices.includes(pendingServiceId)) {
+                selectedServices.push(pendingServiceId);
+                document.querySelector(`.service-card[data-id="${pendingServiceId}"]`)?.classList.add('selected');
+            }
+            modal.classList.remove('active'); pendingServiceId = null; updateUI();
+        };
+        modal.classList.add('active');
+    }
+
+    function confirmModal() { document.getElementById('popupModal').classList.remove('active'); }
+
+    function fileSelected() {
+        const file = document.getElementById('fileInput').files[0];
+        if (file) {
+            userFile = file;
+            document.getElementById('fileName').textContent = file.name + ` (${(file.size/1024).toFixed(1)} KB)`;
+            document.getElementById('fileInfo').classList.add('show');
+            updateUI();
+        }
+    }
+
+    function sendOrder() {
+        if (!selectedServices.length) return alert('Seleziona almeno un servizio.');
+        if (!userFile) return alert('Carica prima il file originale.');
+
+        const total = calculateTotal();
+        const statusEl = document.getElementById('statusMessage');
+        const telegramBtn = document.getElementById('telegramBtn');
+
+        // Prepara messaggio per Telegram
+        const serviceNames = selectedServices.map(id => {
+            const s = services.find(sv => sv.id === id);
+            return s.name[currentLang] || s.name.it;
+        }).join(', ');
+
+        let message = `🚗 *NUOVO ORDINE JS AUTOMOTIVE*%0A%0A`;
+        message += `📋 *Servizi:* ${serviceNames}%0A`;
+        message += `💰 *Importo:* €${total}%0A`;
+        message += `📁 *File:* ${userFile.name} (${(userFile.size/1024).toFixed(1)} KB)%0A`;
+        message += `🌐 *Lingua:* ${currentLang.toUpperCase()}%0A`;
+        if (dtcInputValue) message += `🔧 *DTC:* ${dtcInputValue}%0A`;
+        message += `%0A*Allega il file qui sopra e invia.*%0A%0A`;
+        message += `Dopo l'invio, completa il pagamento su PayPal:`;
+
+        // 1. Apri Telegram con messaggio precompilato
+        const telegramURL = `https://t.me/${TELEGRAM_USERNAME}?text=${message}`;
+        
+        // 2. Mostra stato
+        statusEl.className = 'status-message success';
+        statusEl.textContent = '✅ Apertura Telegram... Allega il file e invia!';
+        
+        // 3. Apri Telegram
+        window.open(telegramURL, '_blank');
+        
+        // 4. Dopo 3 secondi, apri PayPal
+        setTimeout(() => {
+            if (confirm('Hai inviato il file su Telegram? ✅\n\nClicca OK per completare il pagamento su PayPal.')) {
+                window.location.href = `${PAYPAL_URL}/${total}/EUR`;
+            }
+        }, 3000);
+    }
+
+    function changeLanguage() { currentLang = document.getElementById('languageSelector').value; renderServices(); updateUI(); }
+</script>
+</body>
+</html>
